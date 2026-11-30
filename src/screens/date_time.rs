@@ -1,4 +1,4 @@
-use chrono::{Days, NaiveTime};
+use jiff::{ToSpan, ZonedDateTime, civil};
 use gpui::{
     AppContext as _, Context, Entity, IntoElement, ParentElement, Render, Styled, Subscription,
     Window,
@@ -44,7 +44,7 @@ fn describe_date(date: &Date) -> String {
 
 impl DateTimeScreen {
     pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
-        let today = chrono::Local::now().date_naive();
+        let today = ZonedDateTime::now().date();
         let calendar = cx.new(|cx| CalendarState::new(window, cx));
         let single = cx.new(|cx| {
             // Weekends disabled to exercise the matcher.
@@ -56,7 +56,7 @@ impl DateTimeScreen {
         let date_time = cx.new(|cx| {
             DatePickerState::new(window, cx)
                 .time_precision(TimePrecision::Minute)
-                .default_time(NaiveTime::from_hms_opt(9, 0, 0).expect("valid time"))
+                .default_time(civil::time(9, 0, 0, 0))
         });
         let presets = cx.new(|cx| DatePickerState::range(window, cx));
         let time_24 = cx.new(|cx| TimeFieldState::new(window, cx));
@@ -68,7 +68,7 @@ impl DateTimeScreen {
         });
         time_12.update(cx, |state, cx| {
             state.set_time(
-                NaiveTime::from_hms_opt(14, 30, 0).expect("valid time"),
+                civil::time(14, 30, 0, 0),
                 window,
                 cx,
             )
@@ -153,11 +153,11 @@ impl DateTimeScreen {
 #[gpui_hot::hot]
 impl Render for DateTimeScreen {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let today = chrono::Local::now().date_naive();
+        let today = ZonedDateTime::now().date();
         let presets = vec![
-            DateRangePreset::range("Last 7 days", today - Days::new(6), today),
-            DateRangePreset::range("Last 30 days", today - Days::new(29), today),
-            DateRangePreset::range("Next week", today + Days::new(1), today + Days::new(7)),
+            DateRangePreset::range("Last 7 days", today - 6.days(), today),
+            DateRangePreset::range("Last 30 days", today - 29.days(), today),
+            DateRangePreset::range("Next week", today + 1.days(), today + 7.days()),
         ];
         v_flex()
             .gap_3()
@@ -217,7 +217,7 @@ impl Render for DateTimeScreen {
                                 .label("Set 09:30 (no event)")
                                 .on_click(cx.listener(|this, _, window, cx| {
                                     let time =
-                                        NaiveTime::from_hms_opt(9, 30, 0).expect("valid time");
+                                        civil::time(9, 30, 0, 0);
                                     for state in [&this.time_24, &this.time_12, &this.time_seconds]
                                     {
                                         state.update(cx, |state, cx| {

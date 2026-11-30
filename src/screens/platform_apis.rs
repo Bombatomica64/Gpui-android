@@ -302,7 +302,7 @@ impl Render for PlatformApisScreen {
                         }),
                         Self::button("events", "Events ±30 d", cx, |this, cx| {
                             this.run("get_events", || {
-                                let now = chrono::Utc::now().timestamp_millis();
+                                let now = jiff::Timestamp::now().as_millisecond();
                                 let month = 30 * 24 * 3600 * 1000;
                                 calendar::get_calendars().map(|calendars| {
                                     calendars
@@ -319,7 +319,7 @@ impl Render for PlatformApisScreen {
                                     .iter()
                                     .find(|c| !c.is_read_only)
                                     .ok_or("no writable calendar")?;
-                                let now = chrono::Utc::now().timestamp_millis();
+                                let now = jiff::Timestamp::now().as_millisecond();
                                 let event = calendar::CalendarEvent {
                                     id: String::new(),
                                     title: "Lab | pipe".into(),

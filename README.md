@@ -19,12 +19,12 @@ version of every `gpui-pre-*` crate.
 
 | Dependency | Version / revision |
 |---|---|
-| GPUI Kit (`gpui-kit`, `gpui-component`, `gpui-base`, `gpui-fps`) | 0.10.0 from [Bombatomica64/gpui-kit](https://github.com/Bombatomica64/gpui-kit) `mobile-lab-3` (upstream `main` + 4 lab commits + the port to gpui-pre 0.3.13) |
-| GPUI (`gpui-pre`) | 0.3.13 from [Bombatomica64/gpui-pre](https://github.com/Bombatomica64/gpui-pre) `mobile-lab-0.3.13` (crates.io 0.3.13 + the 8 patches in MOBILE_PATCHES.md), via `[patch.crates-io]` |
-| GPUI's other crates (`gpui-pre-wgpu`, …) | 0.3.13 from crates.io (the snapshot my Kit branch pins) |
-| gpui-mobile (`gpui-pre-mobile`) | [Bombatomica64/gpui-mobile](https://github.com/Bombatomica64/gpui-mobile) `gpui-0.3.13` (`main`, i.e. upstream `main` + the fork-only branches in MOBILE_PATCHES.md, bumped to 0.3.13) |
+| GPUI Kit (`gpui-kit`, `gpui-component`, `gpui-base`, `gpui-fps`) | 0.12.0 from [Bombatomica64/gpui-kit](https://github.com/Bombatomica64/gpui-kit) `mobile-lab-4` (upstream `main` at the v0.12.0 bump, on gpui-pre 0.3.15, + 4 lab commits) |
+| GPUI (`gpui-pre`) | 0.3.15 from [Bombatomica64/gpui-pre](https://github.com/Bombatomica64/gpui-pre) `mobile-lab-0.3.15` (crates.io 0.3.15 + the 8 patches in MOBILE_PATCHES.md), via `[patch.crates-io]` |
+| GPUI's other crates (`gpui-pre-wgpu`, …) | 0.3.15 from crates.io (the snapshot my Kit branch pins) |
+| gpui-mobile (`gpui-pre-mobile`) | [Bombatomica64/gpui-mobile](https://github.com/Bombatomica64/gpui-mobile) `gpui-0.3.15` (`main`, i.e. upstream `main` + the fork-only branches in MOBILE_PATCHES.md, bumped to 0.3.15) |
 | Renderer | `wgpu` 29.0.4 (Vulkan preferred, GLES fallback) |
-| Rust | 1.99.1 stable (pinned in `rust-toolchain.toml`), edition 2024 |
+| Rust | 1.100.1 stable (pinned in `rust-toolchain.toml`), edition 2024 |
 | Android | NDK 27.2.12479018, compileSdk 35, targetSdk 34, minSdk 26, AGP 9.1.0, Gradle 9.4.1, JDK 17 |
 
 ## Build
