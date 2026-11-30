@@ -69,7 +69,7 @@ pub fn status_color(status: Status, cx: &App) -> Hsla {
 
 /// Wall-clock `HH:MM:SS` in the device's local time zone.
 pub fn timestamp() -> String {
-    chrono::Local::now().format("%H:%M:%S").to_string()
+    jiff::ZonedDateTime::now().strftime("%H:%M:%S").to_string()
 }
 
 /// A short, newest-first log of events for one screen, so it is visible that
