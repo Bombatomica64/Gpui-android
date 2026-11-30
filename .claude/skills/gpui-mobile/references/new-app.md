@@ -15,7 +15,7 @@ piece does so you can also wire an existing crate.
 
 ## Toolchain
 
-Rust 1.99.1 (pinned in `rust-toolchain.toml`, edition 2024), NDK 27.2.12479018, compileSdk 35, **targetSdk
+Rust 1.100.1 (pinned in `rust-toolchain.toml`, edition 2024), NDK 27.2.12479018, compileSdk 35, **targetSdk
 34**, minSdk 26, JDK 17.
 
 ```sh
@@ -41,8 +41,8 @@ name = "my_app"
 crate-type = ["cdylib"]
 
 [dependencies]
-gpui = { package = "gpui-pre", version = "=0.3.13", default-features = false }
-gpui-kit = { git = "https://github.com/Bombatomica64/gpui-kit", rev = "<rev>", default-features = false, features = ["component", "assets"] }
+gpui = { package = "gpui-pre", version = "=0.3.15", default-features = false }
+gpui-kit = { git = "https://github.com/Bombatomica64/gpui-kit", rev = "<rev>", default-features = false, features = ["gpui-pre", "component", "assets"] }
 gpui-mobile = { package = "gpui-pre-mobile", git = "https://github.com/Bombatomica64/gpui-mobile", rev = "<rev>", default-features = false, features = ["clipboard", "share"] }
 log = "0.4"
 
