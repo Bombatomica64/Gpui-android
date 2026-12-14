@@ -76,6 +76,13 @@ profile relies on fat LTO for size. `LAB_BUILDER=corgi` or
 The release APK is signed with the local Android **debug** key so it can be
 sideloaded without a keystore. It is a test app, not for store distribution.
 
+### Smoke test
+
+`tools/smoke.py` opens every screen of the installed app, recreates the Activity
+and types into a field, and fails on a crash or a blank screen. CI runs it on an
+emulator for every PR (`.github/workflows/emulator.yml`). It does not replace a
+phone: real GPU drivers, keyboards, gestures and TalkBack still need one.
+
 ## Install
 
 ```sh

@@ -5,7 +5,7 @@
 
 Cold-starts every screen in src/screens/mod.rs, then recreates the Activity and
 types into a field. A screen fails if the process dies, Rust panics, the screen's
-title and back button are not in the accessibility tree, or its content is drawn in one colour.
+title and back button are not in the accessibility tree, or nothing is drawn.
 Set ADB to use another adb command.
 """
 
@@ -27,6 +27,10 @@ UI_DUMP = "/data/local/tmp/lab-ui.xml"
 
 class Failure(Exception):
     pass
+
+
+class NeverIdle(Exception):
+    """uiautomator only reads a screen that stops moving."""
 
 
 def adb(*args, binary=False):
@@ -59,21 +63,21 @@ def check_alive():
 
 def nodes():
     """The accessibility tree. The first dump after a launch or input is empty."""
-    shell(f"rm -f {UI_DUMP}; uiautomator dump {UI_DUMP}")
+    if "could not get idle state" in shell(f"rm -f {UI_DUMP}; uiautomator dump {UI_DUMP} 2>&1"):
+        raise NeverIdle
     xml = shell(f"cat {UI_DUMP}")
     if "<?xml" not in xml:
         return []
     return [node.attrib for node in ET.fromstring(xml[xml.index("<?xml") :]).iter("node")]
 
 
-def find(text, **attributes):
+def find(text):
+    """The bounds of the node with this text, if it is on screen."""
     for node in nodes():
-        if text in (node["text"], node["content-desc"]) and all(
-            node[key] == value for key, value in attributes.items()
-        ):
+        if text in (node["text"], node["content-desc"]):
             bounds = [int(number) for number in re.findall(r"\d+", node["bounds"])]
             if bounds[3] > bounds[1]:
-                return node, bounds
+                return bounds
 
 
 def tap(bounds):
@@ -99,7 +103,11 @@ def launch(screen):
 
 def shows_screen(title):
     # The catalog lists some titles too; only a screen has the "Catalog" back button.
-    texts = {text for node in nodes() for text in (node["text"], node["content-desc"])}
+    try:
+        texts = {text for node in nodes() for text in (node["text"], node["content-desc"])}
+    except NeverIdle:
+        # Spinners and shimmer never stop (Feedback, Chat): take the app's word for it.
+        return f"push screen: {title} (" in adb("logcat", "-d", "-s", "GPUI_MOBILE_LAB")
     return {title, "Catalog"} <= texts
 
 
@@ -111,7 +119,7 @@ def open_screen(screen):
 
 def recreate_activity():
     launch("Native Views")
-    _, bounds = wait_for("the button", lambda: find("Recreate Activity"))
+    bounds = wait_for("the button", lambda: find("Recreate Activity"))
     pid = shell(f"pidof {PACKAGE}")
     adb("logcat", "-c")
     tap(bounds)
@@ -127,7 +135,7 @@ def recreate_activity():
 
 def type_in_a_field():
     launch("Lists & Trees")
-    _, bounds = wait_for("the search field", lambda: find("Search contacts…"))
+    bounds = wait_for("the search field", lambda: find("Search contacts…"))
     tap(bounds)
     wait_for("the keyboard", lambda: "mInputShown=true" in shell("dumpsys input_method"))
     shell("input text Chiara")
@@ -154,7 +162,7 @@ def main():
             check()
             check_alive()
             print(f"ok    {name} ({time.monotonic() - start:.0f}s)", flush=True)
-        except (Failure, subprocess.TimeoutExpired) as error:
+        except (Failure, NeverIdle, subprocess.TimeoutExpired) as error:
             failed.append(name)
             print(f"FAIL  {name}: {error}", flush=True)
             (out / f"{slug(name)}.log").write_text(adb("logcat", "-d"))
