@@ -1,4 +1,4 @@
-//! GPUI Kit Mobile Lab: an on-device component gallery for GPUI Kit v0.9.1.
+//! GPUI Kit Mobile Lab: an on-device component gallery for GPUI Kit.
 
 extern crate gpui_mobile;
 
@@ -11,11 +11,12 @@ mod nav;
 mod screens;
 mod ui;
 
-use gpui::{App, AppContext as _, WindowOptions};
+use gpui::{App, AppContext as _, TaskExt as _, WindowOptions};
 
-pub const GPUI_KIT_VERSION: &str = "0.12.0";
-pub const GPUI_VERSION: &str = "gpui-pre 0.3.15";
-pub const GPUI_MOBILE_REVISION: &str = "Bombatomica64/gpui-mobile 48723bf";
+// What About and Diagnostics show; build.rs reads them from Cargo.toml.
+pub const GPUI_KIT_VERSION: &str = env!("LAB_GPUI_KIT");
+pub const GPUI_VERSION: &str = env!("LAB_GPUI");
+pub const GPUI_MOBILE_REVISION: &str = env!("LAB_GPUI_MOBILE");
 
 /// Runs on the GPUI render thread once the first surface exists.
 pub fn launch(cx: &mut App) {
@@ -29,14 +30,16 @@ pub fn launch(cx: &mut App) {
 
 /// Opens the catalog in a new host Activity's window, on the GPUI render thread.
 pub fn open_window(cx: &mut App) {
-    let result = gpui_kit::open_window(WindowOptions::default(), cx, |window, cx| {
+    let window = gpui_kit::open_window(WindowOptions::default(), cx, |window, cx| {
         screens::themes::apply_saved(window, cx);
         cx.new(|cx| app::LabApp::new(window, cx))
     });
-    match result {
-        Ok(_) => log::info!("launch: window open, catalog is live"),
-        Err(err) => log::error!("launch: open_window failed: {err:#}"),
-    }
+    cx.spawn(async move |_| {
+        window.await?;
+        log::info!("launch: window open, catalog is live");
+        anyhow::Ok(())
+    })
+    .detach_and_log_err(cx);
 }
 
 /// `android-activity` (pulled in by gpui-mobile) links against this symbol even

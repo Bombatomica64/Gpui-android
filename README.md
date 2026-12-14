@@ -1,7 +1,7 @@
 # GPUI Kit Mobile Lab (Android)
 
 An on-device test gallery for [GPUI Kit](https://github.com/longbridge/gpui-kit)
-**v0.9.1** on Android: a phone-sized version of Kit's story gallery. Every
+**v1.0.0** on Android: a phone-sized version of Kit's story gallery. Every
 user-facing component has a demo screen that exercises its states and events
 (each interactive screen shows the current value and an event log), plus lab
 tools for touch, scrolling, diagnostics, rendering stress and themes.
@@ -14,16 +14,16 @@ tools for touch, scrolling, diagnostics, rendering stress and themes.
 
 ## Tested dependency revisions
 
-One GPUI snapshot is used throughout; `cargo tree` resolves exactly one
-version of every `gpui-pre-*` crate.
+One GPUI is used throughout; `cargo tree` resolves exactly one `gpui` and one
+version of each of its `gpui_*` crates.
 
 | Dependency | Version / revision |
 |---|---|
-| GPUI Kit (`gpui-kit`, `gpui-component`, `gpui-base`, `gpui-fps`) | 0.12.0 from [Bombatomica64/gpui-kit](https://github.com/Bombatomica64/gpui-kit) `mobile-lab-4` (upstream `main` at the v0.12.0 bump, on gpui-pre 0.3.15, + 4 lab commits) |
-| GPUI (`gpui-pre`) | 0.3.15 from [Bombatomica64/gpui-pre](https://github.com/Bombatomica64/gpui-pre) `mobile-lab-0.3.15` (crates.io 0.3.15 + the 8 patches in MOBILE_PATCHES.md), via `[patch.crates-io]` |
-| GPUI's other crates (`gpui-pre-wgpu`, …) | 0.3.15 from crates.io (the snapshot my Kit branch pins) |
-| gpui-mobile (`gpui-pre-mobile`) | [Bombatomica64/gpui-mobile](https://github.com/Bombatomica64/gpui-mobile) `gpui-0.3.15` (`main`, i.e. upstream `main` + the fork-only branches in MOBILE_PATCHES.md, bumped to 0.3.15) |
-| Renderer | `wgpu` 29.0.4 (Vulkan preferred, GLES fallback) |
+| GPUI Kit (`gpui-kit`, `gpui-component`, `gpui-base`, `gpui-fps`) | 1.0.0 from [Bombatomica64/gpui-kit](https://github.com/Bombatomica64/gpui-kit) `mobile-lab-5` (upstream tag `v1.0.0` + 4 lab commits) |
+| GPUI (`gpui`) | official 0.3.0 from [Bombatomica64/gpui-pre](https://github.com/Bombatomica64/gpui-pre) `mobile-lab-official-0.3.0` (crates.io 0.3.0 + the 8 patches in MOBILE_PATCHES.md), via `[patch.crates-io]` |
+| GPUI's other crates (`gpui_platform`, …) | 0.3.0 from crates.io (the release Kit pins) |
+| gpui-mobile (`gpui-pre-mobile`) | [Bombatomica64/gpui-mobile](https://github.com/Bombatomica64/gpui-mobile) `official-gpui-0.3.0` (the fork's `gpui-0.3.15`, ported to official GPUI 0.3.0) |
+| Renderer | `wgpu` 31.0.1 (Vulkan preferred, GLES fallback) |
 | Rust | 1.100.1 stable (pinned in `rust-toolchain.toml`), edition 2024 |
 | Android | NDK 27.2.12479018, compileSdk 35, targetSdk 34, minSdk 26, AGP 9.1.0, Gradle 9.4.1, JDK 17 |
 

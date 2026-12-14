@@ -1,6 +1,6 @@
 # What the forks carry on top of upstream
 
-The lab builds against one GPUI snapshot (`gpui-pre` 0.3.15) and three forks,
+The lab builds against one GPUI (official `gpui` 0.3.0) and three forks,
 each pinned by `rev` in `Cargo.toml`. The forks are the source of truth: fixes
 land on the branch the lab pins, and proposing them upstream is optional. The
 per-fix branches named below predate the 0.3.12 rebase and stay on their old
@@ -8,15 +8,15 @@ bases; the combined branch is the current version of each fix.
 
 | Fork | Upstream | Branch the lab pins |
 |---|---|---|
-| [Bombatomica64/gpui-mobile](https://github.com/Bombatomica64/gpui-mobile) | [longbridge/gpui-mobile](https://github.com/longbridge/gpui-mobile) `main` | `gpui-0.3.15` (`main`, i.e. upstream `main` + the branches below, merged, bumped to 0.3.15) |
-| [Bombatomica64/gpui-kit](https://github.com/Bombatomica64/gpui-kit) | [longbridge/gpui-kit](https://github.com/longbridge/gpui-kit) `main` | `mobile-lab-4` (upstream `main` at `7fa360ad`, the v0.12.0 bump on 0.3.15, + the commits below) |
-| [Bombatomica64/gpui-pre](https://github.com/Bombatomica64/gpui-pre) | `gpui-pre` 0.3.15 from crates.io (a snapshot of [zed-industries/zed](https://github.com/zed-industries/zed) `crates/gpui`) | `mobile-lab-0.3.15` (branch `0.3.15` + the commits below) |
+| [Bombatomica64/gpui-mobile](https://github.com/Bombatomica64/gpui-mobile) | [longbridge/gpui-mobile](https://github.com/longbridge/gpui-mobile) `main` | `official-gpui-0.3.0` (`gpui-0.3.15`, i.e. upstream `main` + the branches below, ported to official GPUI 0.3.0) |
+| [Bombatomica64/gpui-kit](https://github.com/Bombatomica64/gpui-kit) | [longbridge/gpui-kit](https://github.com/longbridge/gpui-kit) `main` | `mobile-lab-5` (upstream tag `v1.0.0` + the commits below) |
+| [Bombatomica64/gpui-pre](https://github.com/Bombatomica64/gpui-pre) | official `gpui` 0.3.0 from crates.io ([zed-industries/gpui](https://github.com/zed-industries/gpui) `v0.3.0`) | `mobile-lab-official-0.3.0` (branch `official-0.3.0`, the unmodified crate, + the commits below) |
 
 Versions of these branches rebased onto upstream `main`, with draft PR
 texts, are in [docs/upstream](docs/upstream/README.md) (gpui-mobile, Kit)
 and [docs/upstream-zed](docs/upstream-zed/README.md) (GPUI).
 
-`gpui-pre` replaces the crates.io release through `[patch.crates-io]`;
+The patched `gpui` replaces the crates.io release through `[patch.crates-io]`;
 `gpui-kit`, `gpui-fps` and `gpui-pre-mobile` are git dependencies.
 
 Fixes from earlier versions of this file that are now upstream: the
@@ -59,10 +59,31 @@ replaces them. gpui-mobile's `gpui-0.3.13` (`f8bf9c6d`) stays as it was;
 Kit upstream is on 0.3.15 itself, so `mobile-lab-4` needs no port commits
 (`mobile-lab-3` carried a port to 0.3.13).
 
-gpui-mobile's `gpui-0.3.15` re-vendors `gpui-pre-wgpu` 0.3.15 with the fork's
-changes, and moves TalkBack to `accesskit_android` 0.8 (accesskit 0.25, as
-gpui-pre 0.3.15). Kit 0.12 puts its engine behind a feature, so apps that turn
-Kit's default features off ask for `gpui-pre` (the lab does).
+### Kit 1.0 and official GPUI
+
+Kit 1.0 depends on the official `gpui` release (=0.3.0) and no longer on
+`gpui-pre`; its Cargo feature is still called `gpui-pre`. The lab follows it:
+staying on gpui-pre would mean porting Kit backwards, and two GPUIs in one app
+don't share types. The new branches are `mobile-lab-5` (Kit),
+`mobile-lab-official-0.3.0` (GPUI, kept in the gpui-pre fork),
+`official-gpui-0.3.0` (gpui-mobile) and cargo-gpui's `official-gpui-0.3` (for
+`gpui-hot`). The branches they replace stay as they were. All 8 GPUI patches
+and all 4 Kit commits carried over: neither release includes any of them. They
+need APIs GPUI Fast does not have, so the Kit branch does not build with
+`gpui-fast`.
+
+What the port changed in gpui-mobile:
+
+- `gpui_renderer_wgpu` 0.3.0 (wgpu 31) is vendored in place of `gpui-pre-wgpu`,
+  with the fork's offscreen changes.
+- `App::open_window` is async now. The host runs GPUI's pending main-thread
+  tasks before it takes a new Activity's window, so each window gets its own
+  surface; `OffscreenWindow::open` returns a `Task`.
+- TalkBack is back on `accesskit_android` 0.7.5 (accesskit 0.24, as official
+  GPUI).
+- iOS hosts that call `gpui_ios_get_window()` right after
+  `gpui_ios_run_demo()` get null, because the window opens later. The iOS side
+  is type-checked only.
 
 ## gpui-mobile
 
@@ -256,9 +277,9 @@ context menu covers only the body, and `ResizeHandle` (Resizable panels,
 Dock edges) drags at once too
 ([#28](https://github.com/Bombatomica64/Gpui-android/issues/28)).
 
-## GPUI (gpui-pre 0.3.15)
+## GPUI (official 0.3.0)
 
-None of these is in 0.3.15. Kit's input reveal, now upstream, still needs the
+None of these is in 0.3.0. Kit's input reveal, now upstream, still needs the
 autoscroll patch to work in plain scroll containers.
 
 ### Let touch drag elements that only handle mouse drags — branch `touch-drag`
@@ -303,6 +324,12 @@ angle ([#28](https://github.com/Bombatomica64/Gpui-android/issues/28)).
 now takes its descendants' request and scrolls by the smallest amount that
 reveals it (applied on the next frame), passing what it cannot reveal to
 outer scroll containers.
+
+With it, one of Kit 1.0's own tests fails:
+`scroll::scrollable::tests::tab_reveals_the_whole_input_frame` expects a field
+reached by Tab to end at the container's edge (92px) and gets 90px. The input
+asks for its caret with a small margin, which plain divs now honour, so the
+field scrolls 2px further and stays whole. The test passes without this patch.
 
 ### Don't remap touch pans onto a container's other axis — branch `touch-axis`
 
