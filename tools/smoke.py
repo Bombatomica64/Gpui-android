@@ -29,10 +29,6 @@ class Failure(Exception):
     pass
 
 
-class NeverIdle(Exception):
-    """uiautomator only reads a screen that stops moving."""
-
-
 def adb(*args, binary=False):
     result = subprocess.run([*ADB, *args], capture_output=True, stdin=subprocess.DEVNULL, timeout=120)
     return result.stdout if binary else result.stdout.decode(errors="replace")
@@ -63,8 +59,7 @@ def check_alive():
 
 def nodes():
     """The accessibility tree. The first dump after a launch or input is empty."""
-    if "could not get idle state" in shell(f"rm -f {UI_DUMP}; uiautomator dump {UI_DUMP} 2>&1"):
-        raise NeverIdle
+    shell(f"rm -f {UI_DUMP}; uiautomator dump {UI_DUMP}")
     xml = shell(f"cat {UI_DUMP}")
     if "<?xml" not in xml:
         return []
@@ -101,19 +96,24 @@ def launch(screen):
     shell(f"am start -W -n {PACKAGE}/.LabActivity --es screen {shlex.quote(screen)}")
 
 
-def shows_screen(title):
-    # The catalog lists some titles too; only a screen has the "Catalog" back button.
-    try:
-        texts = {text for node in nodes() for text in (node["text"], node["content-desc"])}
-    except NeverIdle:
-        # Spinners and shimmer never stop (Feedback, Chat): take the app's word for it.
-        return f"push screen: {title} (" in adb("logcat", "-d", "-s", "GPUI_MOBILE_LAB")
-    return {title, "Catalog"} <= texts
-
-
 def open_screen(screen):
+    empty_dumps = 0
+
+    def shown():
+        nonlocal empty_dumps
+        texts = {text for node in nodes() for text in (node["text"], node["content-desc"])}
+        if texts - {""}:
+            # The catalog lists some titles too; only a screen has a "Catalog" back button.
+            return {screen, "Catalog"} <= texts
+        # Each dump turns accessibility on and off again, and the next frame drops the
+        # tree. A screen that animates (Feedback, Chat) is empty every time, so after a
+        # few dumps take the app's word for which screen it opened.
+        empty_dumps += 1
+        log = adb("logcat", "-d", "-s", "GPUI_MOBILE_LAB")
+        return empty_dumps >= 4 and f"push screen: {screen} (" in log
+
     launch(screen)
-    wait_for(f"the screen {screen!r}", lambda: shows_screen(screen))
+    wait_for(f"the screen {screen!r}", shown)
     wait_for("something to be drawn", lambda: colours() > 8)
 
 
@@ -144,8 +144,10 @@ def type_in_a_field():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--only", action="append", help="run this check; may be repeated")
     parser.add_argument("--out", type=Path, default=ROOT / "dist/smoke", help="screenshots and logs")
-    out = parser.parse_args().out
+    options = parser.parse_args()
+    out = options.out
     out.mkdir(parents=True, exist_ok=True)
 
     source = (ROOT / "src/screens/mod.rs").read_text()
@@ -155,6 +157,9 @@ def main():
     checks = [(screen, lambda screen=screen: open_screen(screen)) for screen in screens]
     checks += [("recreate the Activity", recreate_activity), ("type in a field", type_in_a_field)]
 
+    if options.only:
+        checks = [check for check in checks if check[0] in options.only]
+
     failed = []
     for name, check in checks:
         start = time.monotonic()
@@ -162,7 +167,7 @@ def main():
             check()
             check_alive()
             print(f"ok    {name} ({time.monotonic() - start:.0f}s)", flush=True)
-        except (Failure, NeverIdle, subprocess.TimeoutExpired) as error:
+        except (Failure, subprocess.TimeoutExpired) as error:
             failed.append(name)
             print(f"FAIL  {name}: {error}", flush=True)
             (out / f"{slug(name)}.log").write_text(adb("logcat", "-d"))
