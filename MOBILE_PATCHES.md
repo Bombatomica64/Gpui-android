@@ -74,8 +74,13 @@ need APIs GPUI Fast does not have, so the Kit branch does not build with
 
 What the port changed in gpui-mobile:
 
+- A font that isn't installed falls back to the system font (`font_fallback.rs`).
+  GPUI panics when its own fallback stack, desktop fonts only, has nothing
+  installed, and Kit 1.0 looks fonts up that way while it starts, so every
+  launch on a phone crashed.
 - `gpui_renderer_wgpu` 0.3.0 (wgpu 31) is vendored in place of `gpui-pre-wgpu`,
-  with the fork's offscreen changes.
+  with the fork's offscreen changes. Cargo ignores a dependency's `[patch]`, so
+  the lab itself uses the crates.io renderer.
 - `App::open_window` is async now. The host runs GPUI's pending main-thread
   tasks before it takes a new Activity's window, so each window gets its own
   surface; `OffscreenWindow::open` returns a `Task`.
