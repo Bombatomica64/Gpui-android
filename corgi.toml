@@ -2,3 +2,9 @@
 # sees declared inputs; these files are read by include_str! outside src/.
 [extra-inputs]
 gpui-mobile-lab = ["COMPONENT_MATRIX.md", "themes/**"]
+
+# 16 KB memory pages, as cargo ndk links release builds. Without it Android warns
+# when the debug app opens. (corgi drops a library's link args from build.rs.)
+[rustflags]
+aarch64-linux-android = ["-Clink-arg=-Wl,-z,max-page-size=16384"]
+x86_64-linux-android = ["-Clink-arg=-Wl,-z,max-page-size=16384"]
