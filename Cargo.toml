@@ -3,7 +3,7 @@ name = "gpui-mobile-lab"
 version = "0.1.2"
 edition = "2024"
 publish = false
-description = "On-device test gallery for GPUI Kit v0.9.1 on Android"
+description = "On-device test gallery for GPUI Kit on Android"
 
 # `cargo gpui` (github.com/Bombatomica64/cargo-gpui): where the dev loop installs and reloads.
 [package.metadata.gpui]
@@ -15,12 +15,14 @@ name = "gpui_mobile_lab"
 crate-type = ["cdylib"]
 
 [dependencies]
-# One GPUI snapshot for everything: my GPUI Kit branch (v0.12.0) pins gpui-pre =0.3.15, and so
-# does the gpui-mobile fork; [patch.crates-io] swaps in 0.3.15 with my touch fixes. Kit and gpui-mobile come from my forks, pinned by rev
-# (see MOBILE_PATCHES.md for what each carries on top of upstream).
-gpui = { package = "gpui-pre", version = "=0.3.15", default-features = false }
-gpui-kit = { git = "https://github.com/Bombatomica64/gpui-kit", rev = "d91f2bf87a855717962b7ef7af1204becf0dd11a", default-features = false, features = ["gpui-pre", "component", "assets"] }
-gpui-mobile = { package = "gpui-pre-mobile", git = "https://github.com/Bombatomica64/gpui-mobile", rev = "48723bf3be7ecacba3bcf4b4cffc2f846f022cff", default-features = false, features = [
+# One GPUI for everything: Kit 1.0 pins official gpui =0.3.0 and so does the gpui-mobile
+# fork; [patch.crates-io] swaps in 0.3.0 with my touch fixes. Kit and gpui-mobile come from
+# my forks, pinned by rev (see MOBILE_PATCHES.md for what each carries on top of upstream).
+# Kit's `gpui-pre` feature kept its name and selects official GPUI. build.rs reads the
+# versions and revs below for About and Diagnostics; each entry stays on one line.
+gpui = { version = "=0.3.0", default-features = false }
+gpui-kit = { version = "=1.0.0", git = "https://github.com/Bombatomica64/gpui-kit", rev = "4e88bba69ae0295a1f3eb2cf8266308e0abc921f", default-features = false, features = ["gpui-pre", "component", "assets"] }
+gpui-mobile = { package = "gpui-pre-mobile", git = "https://github.com/Bombatomica64/gpui-mobile", rev = "e06b81f2a3cbbf559e0bd80b17503e0cd9e7617b", default-features = false, features = [
     "clipboard", "share",
     # Exercised by the Platform APIs screen; build.sh copies their Java helpers from this checkout.
     "file_selector", "image_picker", "local_auth", "permission_handler", "calendar", "contacts",
@@ -32,7 +34,7 @@ gpui-mobile = { package = "gpui-pre-mobile", git = "https://github.com/Bombatomi
     "maps", "webview", "camera",
 ] }
 # Kit's FPS / frame-time HUD (enables gpui's `profiler` frame trace).
-gpui-fps = { git = "https://github.com/Bombatomica64/gpui-kit", rev = "d91f2bf87a855717962b7ef7af1204becf0dd11a" }
+gpui-fps = { version = "=1.0.0", git = "https://github.com/Bombatomica64/gpui-kit", rev = "4e88bba69ae0295a1f3eb2cf8266308e0abc921f" }
 anyhow = "1"
 log = "0.4"
 # Already in the tree through gpui; the Platform APIs screen reads picked images' sizes.
@@ -41,7 +43,7 @@ regex = "1"
 # Dates and times, as GPUI Kit (its date pickers take `jiff::civil` values).
 jiff = "1.0"
 # `cargo gpui dev`: hot patching and reload state; inert without debug assertions.
-gpui-hot = { git = "https://github.com/Bombatomica64/cargo-gpui", rev = "db2b1ab11fb693be340babf54348cede3f0f7687" }
+gpui-hot = { git = "https://github.com/Bombatomica64/cargo-gpui", rev = "252857037d7f8035b2149cd923193c711ada8774" }
 
 [target.'cfg(target_os = "android")'.dependencies]
 android_logger = "0.15"
@@ -72,7 +74,8 @@ opt-level = 2
 debug = false
 
 [patch.crates-io]
-gpui-pre = { git = "https://github.com/Bombatomica64/gpui-pre", rev = "b229a1b7096f49889c9f789f305eb1283b4e8c9d" }
+# Official gpui 0.3.0 with my patches; the branch lives in the gpui-pre fork.
+gpui = { git = "https://github.com/Bombatomica64/gpui-pre", rev = "4a91bb5910b6af7123768f90548a8f7045b3b8cc" }
 
 [features]
 # Before/after demo builds for upstream PRs; each needs a Kit carrying that PR.

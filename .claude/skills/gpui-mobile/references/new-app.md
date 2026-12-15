@@ -41,7 +41,7 @@ name = "my_app"
 crate-type = ["cdylib"]
 
 [dependencies]
-gpui = { package = "gpui-pre", version = "=0.3.15", default-features = false }
+gpui = { version = "=0.3.0", default-features = false }
 gpui-kit = { git = "https://github.com/Bombatomica64/gpui-kit", rev = "<rev>", default-features = false, features = ["gpui-pre", "component", "assets"] }
 gpui-mobile = { package = "gpui-pre-mobile", git = "https://github.com/Bombatomica64/gpui-mobile", rev = "<rev>", default-features = false, features = ["clipboard", "share"] }
 log = "0.4"
@@ -53,7 +53,7 @@ ndk = { version = "0.9", features = ["nativewindow"] }
 android-activity = { version = "0.6", features = ["native-activity"] }
 
 [patch.crates-io]
-gpui-pre = { git = "https://github.com/Bombatomica64/gpui-pre", rev = "<rev>" }
+gpui = { git = "https://github.com/Bombatomica64/gpui-pre", rev = "<rev>" }
 
 [profile.dev]
 panic = "abort"
@@ -71,7 +71,7 @@ strip = true
 panic = "abort"
 ```
 
-- `cargo tree -d` must show one version of every `gpui-pre-*` crate. Two
+- `cargo tree -d` must show one version of every `gpui*` crate. Two
   versions compile but give two GPUIs that can't see each other's types.
 - `android-activity` is linked even though the host drives the app. Define a
   stub `android_main` (see the lab's `src/lib.rs`) to satisfy the symbol.
@@ -85,6 +85,8 @@ panic = "abort"
   `gpui_kit::init(cx)`, your own init, then `cx.activate(true)` (and
   `hot::init(cx)` if you use hot patching).
 - `open_window(cx)`: `gpui_kit::open_window(WindowOptions::default(), cx, |window, cx| cx.new(|cx| MyRoot::new(window, cx)))`.
+  It returns a `Task`, and dropping it cancels the window: await it in
+  `cx.spawn(…)` and detach that, as the lab does.
 - Initialise `android_logger` with your log tag, and install a panic hook
   that logs the message and backtrace (the lab's is a good copy).
 

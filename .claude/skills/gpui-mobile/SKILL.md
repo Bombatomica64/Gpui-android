@@ -1,6 +1,6 @@
 ---
 name: gpui-mobile
-description: Build, run and debug Android apps written in Rust with GPUI, using the Bombatomica64 forks (gpui-pre `mobile-lab-0.3.15`, gpui-kit `mobile-lab-4`, gpui-mobile `gpui-0.3.15`) and the GPUI Mobile Lab as the reference app. Covers starting a new app (Cargo pins, the Java host Activity, manifest), the dev loop (hot patching with Subsecond, fast library reload, full APK builds, CI), platform packages (share, pickers, permissions, notifications, deep links…), keyboards and TalkBack, and testing on a shared phone. Use this whenever someone works on the Gpui-android lab or gpui-mobile, wants a Rust/GPUI app on a phone, asks about hot reload or hot patching of Rust on Android, adds a screen, calls a gpui_mobile package, wires JNI or a host Activity, or debugs an APK, even if they don't say "skill" or name the forks.
+description: Build, run and debug Android apps written in Rust with GPUI, using the Bombatomica64 forks (official gpui 0.3.0 on gpui-pre `mobile-lab-official-0.3.0`, gpui-kit `mobile-lab-5`, gpui-mobile `official-gpui-0.3.0`) and the GPUI Mobile Lab as the reference app. Covers starting a new app (Cargo pins, the Java host Activity, manifest), the dev loop (hot patching with Subsecond, fast library reload, full APK builds, CI), platform packages (share, pickers, permissions, notifications, deep links…), keyboards and TalkBack, and testing on a shared phone. Use this whenever someone works on the Gpui-android lab or gpui-mobile, wants a Rust/GPUI app on a phone, asks about hot reload or hot patching of Rust on Android, adds a screen, calls a gpui_mobile package, wires JNI or a host Activity, or debugs an APK, even if they don't say "skill" or name the forks.
 ---
 
 # GPUI on Android (Bombatomica64 stack)
@@ -9,9 +9,9 @@ GPUI is Zed's Rust UI framework. This stack runs it on Android:
 
 | Layer | Crate | Where |
 |---|---|---|
-| GPUI | `gpui-pre` 0.3.15 + touch/IME patches | `Bombatomica64/gpui-pre` branch `mobile-lab-0.3.15`, via `[patch.crates-io]` |
-| Components | `gpui-kit` 0.12.0 (`gpui-component`) | `Bombatomica64/gpui-kit` branch `mobile-lab-4` |
-| Platform | `gpui-pre-mobile` (`use gpui_mobile::…`) | `Bombatomica64/gpui-mobile` branch `gpui-0.3.15` (`main` + the 0.3.15 bump) |
+| GPUI | official `gpui` 0.3.0 + touch/IME patches | `Bombatomica64/gpui-pre` branch `mobile-lab-official-0.3.0`, via `[patch.crates-io]` |
+| Components | `gpui-kit` 1.0.0 (`gpui-component`) | `Bombatomica64/gpui-kit` branch `mobile-lab-5` |
+| Platform | `gpui-pre-mobile` (`use gpui_mobile::…`) | `Bombatomica64/gpui-mobile` branch `official-gpui-0.3.0` |
 | Reference app | GPUI Mobile Lab | `Bombatomica64/Gpui-android` |
 
 The app is a Rust `cdylib`, loaded by a small Java host Activity that owns a
@@ -118,8 +118,8 @@ These come from bugs actually hit in this stack.
    `start_with_assets` Kit's icons are blank; without `on_open_window` before
    the first surface, the screen stays blank.
 3. **Pin by rev.** The fork `main` branches move. Pin every git dependency by
-   `rev`, keep exactly one version of each `gpui-pre-*` crate
-   (`cargo tree -d`), and keep the `[patch.crates-io]` entry for `gpui-pre`;
+   `rev`, keep exactly one version of each `gpui*` crate
+   (`cargo tree -d`), and keep the `[patch.crates-io]` entry for `gpui`;
    touch scrolling, drag and keyboard types only exist there.
 4. **`default-features = false` on gpui-mobile** and enable only the packages
    you use. The defaults pull ~30 packages that need their own Java helpers

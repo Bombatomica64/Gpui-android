@@ -153,8 +153,8 @@ Ordered roughly by how much they'd move the verdict above. Status as of
    - Not started: system fonts.
 8. **Upstream the fork fixes.** The branches in
    [MOBILE_PATCHES.md](MOBILE_PATCHES.md). gpui-kit #3554–#3557 are merged
-   (v0.8.0); gpui-mobile #39–#41 are open since 2026-10-16; the forks are rebased onto gpui-pre
-   0.3.12, Kit v0.9.1 and gpui-mobile `main`.
+   (v0.8.0); gpui-mobile #39–#41 are open since 2026-10-16; the forks are rebased onto official
+   GPUI 0.3.0, Kit v1.0.0 and gpui-mobile `main`.
    - The gpui-pre ones are ready for Zed in
      [docs/upstream-zed](docs/upstream-zed/README.md).
    - The gpui-mobile and Kit ones are in
